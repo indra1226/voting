@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voting Struktur Kelas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #36b9cc, #4e73df);
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            background: #36b9cc;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        select {
+            padding: 8px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🗳 Voting Struktur Organisasi</h1>
+
+<a href="opertaor.html">
+    <button>Masuk ke Panel Operator</button>
+</a>
+
+<div class="card">
+
+    <select id="jabatan" onchange="tampilkanVoting()">
+        <option value="Ketua">Ketua</option>
+        <option value="Wakil">Wakil</option>
+        <option value="Sekretaris">Sekretaris</option>
+        <option value="Bendahara">Bendahara</option>
+    </select>
+
+    <div id="daftarVoting"></div>
+
+    <hr>
+
+    <h3>📊 Grafik Hasil</h3>
+    <canvas id="grafik"></canvas>
+
+</div>
+
+<script>
+    let chart;
+
+    function ambilData() {
+        return JSON.parse(localStorage.getItem("votingData")) || {};
+    }
+
+    function simpanData(data) {
+        localStorage.setItem("votingData", JSON.stringify(data));
+    }
+
+    function tampilkanVoting() {
+        let jabatan = document.getElementById("jabatan").value;
+        let data = ambilData();
+        let tempat = document.getElementById("daftarVoting");
+
+        tempat.innerHTML = "";
+
+        if (!data[jabatan] || data[jabatan].length === 0) {
+            tempat.innerHTML = "<p>Belum ada calon</p>";
+            return;
+        }
+
+        data[jabatan].forEach((calon, index) => {
+            tempat.innerHTML += `
+                <button onclick="vote('${jabatan}', ${index})">
+                    ${calon.nama}
+                </button>
+            `;
+        });
+
+        tampilkanGrafik();
+    }
+
+    function vote(jabatan, index) {
+        let data = ambilData();
+        data[jabatan][index].suara++;
+        simpanData(data);
+        alert("Terima kasih sudah memilih!");
+        tampilkanGrafik();
+    }
+
+    function tampilkanGrafik() {
+        let jabatan = document.getElementById("jabatan").value;
+        let data = ambilData();
+
+        if (!data[jabatan]) return;
+
+        let nama = data[jabatan].map(c => c.nama);
+        let suara = data[jabatan].map(c => c.suara);
+
+        if (chart) chart.destroy();
+
+        chart = new Chart(document.getElementById("grafik"), {
+            type: 'bar',
+            data: {
+                labels: nama,
+                datasets: [{
+                    label: 'Jumlah Suara',
+                    data: suara
+                }]
+            }
+        });
+    }
+
+    tampilkanVoting();
+</script>
+
+</body>
+</html>
